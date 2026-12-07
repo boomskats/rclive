@@ -1,0 +1,78 @@
+---
+/**
+ * HomeHowto.astro — Thin orchestrator for the guided GPU-composited stepper.
+ * Compiles to zero-framework static HTML + ~1.1 KB gzipped vanilla TS (stepper.ts).
+ */
+import './howto.css';
+import { STEPS } from './steps';
+import StepRail from './StepRail.astro';
+import StepGuide from './StepGuide.astro';
+import PhoneFrame from './PhoneFrame.astro';
+import CreateEvent from './screens/CreateEvent.astro';
+import AddStages from './screens/AddStages.astro';
+import AddParticipants from './screens/AddParticipants.astro';
+import AssignNfc from './screens/AssignNfc.astro';
+import ShareLink from './screens/ShareLink.astro';
+import MarkTimes from './screens/MarkTimes.astro';
+import LiveResults from './screens/LiveResults.astro';
+---
+
+<section
+  class="rc-howto"
+  data-rc-howto
+  data-step="0"
+  data-autoplay="true"
+  aria-label="How RaceClub Works"
+>
+  <div class="rc-howto__inner">
+    <header class="rc-howto__header">
+      <div class="rc-howto__title-row">
+        <h3 class="rc-howto__heading">How It Works</h3>
+        <div class="rc-howto__meta">
+          <span class="rc-howto__counter" data-rc-counter aria-live="polite">1 / {STEPS.length}</span>
+          <button
+            type="button"
+            class="rc-howto__auto-btn"
+            data-rc-toggle-auto
+            aria-pressed="true"
+            title="Pause auto-advance"
+          >
+            <span class="rc-icon-pause" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+                <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+              </svg>
+            </span>
+            <span class="rc-icon-play" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                <path d="M3 1.8a.6.6 0 0 1 .9-.52l6.6 4.2a.6.6 0 0 1 0 1.04l-6.6 4.2A.6.6 0 0 1 3 10.2V1.8Z" />
+              </svg>
+            </span>
+            <span class="rc-howto__auto-label" data-rc-auto-label>Auto</span>
+          </button>
+        </div>
+      </div>
+
+      <StepRail steps={STEPS} />
+    </header>
+
+    <div class="rc-howto__layout">
+      <StepGuide steps={STEPS} />
+
+      <PhoneFrame>
+        <CreateEvent />
+        <AddStages />
+        <AddParticipants />
+        <AssignNfc />
+        <ShareLink />
+        <MarkTimes />
+        <LiveResults />
+      </PhoneFrame>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initHowtoSteppers } from './stepper';
+  initHowtoSteppers();
+</script>

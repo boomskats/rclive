@@ -1,0 +1,46 @@
+---
+/** Step 4: Assign NFC tags to participants (optional) */
+const riders = [
+  { name: 'Sam Hill', plate: 1, primary: true },
+  { name: 'Richie Rude', plate: 2, primary: false },
+  { name: 'Jesse Melamed', plate: 3, primary: false },
+];
+---
+
+<div class="rc-screen rc-screen--has-scrim" data-rc-screen="3" data-state="after" aria-hidden="true">
+  <div class="rc-scrim" aria-hidden="true"></div>
+  <div class="rc-row-between rc-mb-sm">
+    <span class="rc-card__title">Participants</span>
+    <span class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs">+ Add</span>
+  </div>
+  <div class="rc-table">
+    <div class="rc-table__head">
+      <span>Name</span>
+      <span>Plate #</span>
+      <span class="rc-text-right">NFC</span>
+    </div>
+    {riders.map((r) => (
+      <div class="rc-table__row">
+        <span>{r.name}</span>
+        <span>{r.plate}</span>
+        <span class="rc-row-actions">
+          <span class="rc-trash" aria-hidden="true">🗑</span>
+          <button
+            type="button"
+            class={r.primary ? 'rc-nfc-btn rc-spotlight' : 'rc-nfc-btn rc-spotlight-subtle'}
+            data-rc-advance
+            aria-label={`Pair NFC tag for ${r.name}`}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" />
+              <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" />
+              <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" />
+              <path d="M16.37 2a20.16 20.16 0 0 1 0 20" />
+            </svg>
+            {r.primary && <span class="rc-cue rc-cue--left rc-cue--nfc" aria-hidden="true">Tap →</span>}
+          </button>
+        </span>
+      </div>
+    ))}
+  </div>
+</div>

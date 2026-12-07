@@ -1,0 +1,29 @@
+---
+/** Persistent phone bezel + RaceClub top bar wrapping the GPU-composited screen stack. */
+---
+
+<div class="rc-stage">
+  <div class="rc-phone" data-rc-phone>
+    <div class="rc-phone__camera" aria-hidden="true"></div>
+    <div class="rc-phone__display">
+      <div class="rc-appbar">
+        <div class="rc-brand">
+          <span class="rc-brand__race">Race</span><span class="rc-brand__club">Club</span>
+        </div>
+        <div class="rc-appbar__icons" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="rc-appbar__menu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h12M4 17h16" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="rc-screens">
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>

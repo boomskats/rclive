@@ -1,0 +1,27 @@
+---
+import type { Step } from './steps';
+
+interface Props {
+  steps: readonly Step[];
+}
+
+const { steps } = Astro.props;
+---
+
+<div class="rc-rail" role="tablist" aria-label="Walkthrough steps">
+  {steps.map((s, idx) => (
+    <button
+      type="button"
+      role="tab"
+      class="rc-rail__seg"
+      data-rc-goto={idx}
+      aria-selected={idx === 0 ? 'true' : 'false'}
+      aria-label={`Step ${s.num}: ${s.title}`}
+      data-state={idx === 0 ? 'active' : 'upcoming'}
+    >
+      <span class="rc-rail__track">
+        <span class="rc-rail__fill" data-rc-fill={idx}></span>
+      </span>
+    </button>
+  ))}
+</div>

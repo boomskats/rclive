@@ -1,0 +1,75 @@
+---
+import type { Step } from './steps';
+
+interface Props {
+  steps: readonly Step[];
+}
+
+const { steps } = Astro.props;
+const first = steps[0];
+---
+
+<div class="rc-guide">
+  <!-- Mobile compact card -->
+  <div class="rc-mobile-card" aria-live="polite">
+    <div class="rc-mobile-card__top">
+      <span class="rc-step-badge" data-rc-badge>{first.num}</span>
+      <div class="rc-mobile-card__copy">
+        <h4 class="rc-mobile-card__title" data-rc-title>{first.title}</h4>
+        <p class="rc-mobile-card__desc" data-rc-desc>{first.desc}</p>
+      </div>
+    </div>
+    <div class="rc-mobile-card__actions">
+      <button type="button" class="rc-btn rc-btn--ghost" data-rc-prev aria-label="Previous step">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Back</span>
+      </button>
+      <span class="rc-hint" data-rc-hint>{first.cta}</span>
+      <button type="button" class="rc-btn rc-btn--primary" data-rc-next>
+        <span data-rc-next-label>Next</span>
+        <svg class="rc-next-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <svg class="rc-replay-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop 7-step Shepherd list -->
+  <ol class="rc-steplist">
+    {steps.map((s, idx) => (
+      <li
+        class="rc-stepitem"
+        data-rc-stepitem={idx}
+        data-active={idx === 0 ? 'true' : 'false'}
+        data-done="false"
+        data-title={s.title}
+        data-desc={s.desc}
+        data-cta={s.cta}
+      >
+        <button
+          type="button"
+          class="rc-stepitem__btn"
+          data-rc-goto={idx}
+          aria-current={idx === 0 ? 'step' : undefined}
+        >
+          <span class="rc-stepitem__num" aria-hidden="true">{s.num}</span>
+          <span class="rc-stepitem__body">
+            <span class="rc-stepitem__title">{s.title}</span>
+            <span class="rc-stepitem__desc">{s.desc}</span>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="rc-desktop-controls">
+    <button type="button" class="rc-btn rc-btn--ghost" data-rc-prev aria-label="Previous step">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Previous</span>
+    </button>
+    <button type="button" class="rc-btn rc-btn--primary" data-rc-next>
+      <span data-rc-next-label>Next step</span>
+      <svg class="rc-next-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <svg class="rc-replay-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+</div>

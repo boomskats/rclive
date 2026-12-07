@@ -1,0 +1,40 @@
+---
+/** Step 7: Live public results page */
+const standings = [
+  { rank: 1, name: 'Sam Hill', time: '4:07', lead: true, pending: false },
+  { rank: 2, name: 'Richie Rude', time: '4:12', lead: false, pending: false },
+  { rank: 3, name: 'Jesse Melamed', time: 'On track', lead: false, pending: true },
+];
+---
+
+<div class="rc-screen" data-rc-screen="6" data-state="after" aria-hidden="true">
+  <div class="rc-results-head">
+    <div>
+      <div class="rc-results-title">Pirate Enduro MTB</div>
+      <div class="rc-results-sub">results</div>
+    </div>
+    <span class="rc-live-pill">
+      <span class="rc-live-dot" aria-hidden="true"></span>
+      LIVE
+    </span>
+  </div>
+  <div class="rc-table rc-table--results rc-spotlight-card">
+    <div class="rc-table__head rc-table__head--results">
+      <span>#</span>
+      <span>Name</span>
+      <span class="rc-text-right">Time</span>
+    </div>
+    {standings.map((row) => (
+      <div class={row.lead ? 'rc-table__row rc-table__row--results rc-table__row--lead' : 'rc-table__row rc-table__row--results'}>
+        <span class="rc-rank">{row.rank}</span>
+        <span class="rc-racer">{row.name}</span>
+        <span class={row.pending ? 'rc-time rc-time--pending' : 'rc-time'}>{row.time}</span>
+      </div>
+    ))}
+  </div>
+  <div class="rc-results-foot">
+    <button type="button" class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--full rc-spotlight" data-rc-advance>
+      <span>↺ Replay walkthrough</span>
+    </button>
+  </div>
+</div>
