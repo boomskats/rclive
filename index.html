@@ -918,6 +918,88 @@
     .rc-time--pending { font-weight: 600; font-size: 0.66rem; color: #4db874; }
     .rc-results-foot { margin-top: auto; padding-top: 8px; }
 
+    /* Interactive Phone Light / Dark Mode Toggle */
+    .rc-theme-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+    .rc-theme-btn:hover { background: rgba(100, 116, 139, 0.14); }
+    .rc-theme-btn:active { transform: scale(0.9); }
+
+    .rc-icon-moon { display: none; }
+    .rc-phone[data-phone-theme="dark"] .rc-icon-sun { display: none; }
+    .rc-phone[data-phone-theme="dark"] .rc-icon-moon { display: block; color: #facc15; }
+
+    .rc-phone[data-phone-theme="dark"] .rc-phone__display,
+    .rc-phone[data-phone-theme="dark"] .rc-appbar,
+    .rc-phone[data-phone-theme="dark"] .rc-screens,
+    .rc-phone[data-phone-theme="dark"] .rc-screen {
+      background: #1d232a;
+      color: #e2e8f0;
+    }
+    .rc-phone[data-phone-theme="dark"] .rc-appbar { border-bottom-color: #2e3744; }
+    .rc-phone[data-phone-theme="dark"] .rc-brand__club,
+    .rc-phone[data-phone-theme="dark"] .rc-row-title,
+    .rc-phone[data-phone-theme="dark"] .rc-empty-card__title,
+    .rc-phone[data-phone-theme="dark"] .rc-card__title,
+    .rc-phone[data-phone-theme="dark"] .rc-timer,
+    .rc-phone[data-phone-theme="dark"] .rc-cal-icon { color: #f1f5f9; }
+    .rc-phone[data-phone-theme="dark"] .rc-appbar__icons { color: #cbd5e1; }
+
+    .rc-phone[data-phone-theme="dark"] .rc-tabs { background: #2a323c; }
+    .rc-phone[data-phone-theme="dark"] .rc-tab { color: #94a3b8; }
+    .rc-phone[data-phone-theme="dark"] .rc-tab--active { color: #102a1b; }
+
+    .rc-phone[data-phone-theme="dark"] .rc-empty-card,
+    .rc-phone[data-phone-theme="dark"] .rc-card,
+    .rc-phone[data-phone-theme="dark"] .rc-modal,
+    .rc-phone[data-phone-theme="dark"] .rc-table--results,
+    .rc-phone[data-phone-theme="dark"] .rc-spotlight-card {
+      background: #242b34 !important;
+      border-color: #343e4c;
+      color: #e2e8f0;
+    }
+
+    .rc-phone[data-phone-theme="dark"] .rc-empty-card__copy,
+    .rc-phone[data-phone-theme="dark"] .rc-card__copy,
+    .rc-phone[data-phone-theme="dark"] .rc-modal__copy,
+    .rc-phone[data-phone-theme="dark"] .rc-stage-mini__sub,
+    .rc-phone[data-phone-theme="dark"] .rc-table__head,
+    .rc-phone[data-phone-theme="dark"] .rc-field__label,
+    .rc-phone[data-phone-theme="dark"] .rc-mark-sub,
+    .rc-phone[data-phone-theme="dark"] .rc-nfc-status,
+    .rc-phone[data-phone-theme="dark"] .rc-results-sub,
+    .rc-phone[data-phone-theme="dark"] .rc-rank { color: #94a3b8; }
+
+    .rc-phone[data-phone-theme="dark"] .rc-scrim { background: rgba(7, 10, 15, 0.62); }
+    .rc-phone[data-phone-theme="dark"] .rc-table__head,
+    .rc-phone[data-phone-theme="dark"] .rc-table__row { border-bottom-color: #323c4a; }
+    .rc-phone[data-phone-theme="dark"] .rc-table__row--lead { background: rgba(102, 204, 138, 0.14); }
+    .rc-phone[data-phone-theme="dark"] .rc-live-pill { background: rgba(102, 204, 138, 0.18); color: #8be0a9; }
+
+    .rc-phone[data-phone-theme="dark"] .rc-mini-btn--out,
+    .rc-phone[data-phone-theme="dark"] .rc-input-mock,
+    .rc-phone[data-phone-theme="dark"] .rc-copy-btn,
+    .rc-phone[data-phone-theme="dark"] .rc-nfc-btn {
+      background: #2b3440;
+      border-color: #414e60;
+      color: #e2e8f0;
+    }
+    .rc-phone[data-phone-theme="dark"] .rc-mini-btn--red { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .rc-phone[data-phone-theme="dark"] .rc-ui-btn--dark,
+    .rc-phone[data-phone-theme="dark"] .rc-mini-btn--dark { background: #11161d; color: #f8fafc; }
+    .rc-phone[data-phone-theme="dark"] .rc-cue { background: #f8fafc; color: #11161d; }
+
     @media (prefers-reduced-motion: reduce) {
       .rc-screen, .rc-cue, .rc-scrim, .rc-stepitem__btn {
         transition-duration: 0.01ms !important;
@@ -1153,9 +1235,19 @@
                   <div class="rc-brand">
                     <span class="rc-brand__race">Race</span><span class="rc-brand__club">Club</span>
                   </div>
-                  <div class="rc-appbar__icons" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                    <svg class="rc-appbar__menu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
+                  <div class="rc-appbar__icons">
+                    <button
+                      type="button"
+                      class="rc-theme-btn"
+                      data-rc-phone-theme
+                      aria-label="Toggle dark mode"
+                      aria-pressed="false"
+                      title="Switch light / dark mode"
+                    >
+                      <svg class="rc-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                      <svg class="rc-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </button>
+                    <svg class="rc-appbar__menu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
                   </div>
                 </div>
 
@@ -1456,11 +1548,24 @@
       });
 
       const themeBtn = document.querySelector('[data-toggle-theme]');
+      const applyTheme = (dark) => {
+        document.documentElement.dataset.theme = dark ? 'dim' : 'emerald';
+        themeBtn?.setAttribute('aria-pressed', String(dark));
+        if (themeBtn) themeBtn.textContent = dark ? 'Light Theme' : 'Dark Theme';
+        document.querySelectorAll('[data-rc-phone]').forEach((p) => {
+          p.dataset.phoneTheme = dark ? 'dark' : 'light';
+        });
+        document.querySelectorAll('[data-rc-phone-theme]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(dark));
+        });
+      };
+
       themeBtn?.addEventListener('click', () => {
-        const dark = document.documentElement.dataset.theme === 'dim';
-        document.documentElement.dataset.theme = dark ? 'emerald' : 'dim';
-        themeBtn.setAttribute('aria-pressed', String(!dark));
-        themeBtn.textContent = dark ? 'Dark Theme' : 'Light Theme';
+        applyTheme(document.documentElement.dataset.theme !== 'dim');
+      });
+
+      document.addEventListener('rc-theme-change', (e) => {
+        applyTheme(Boolean(e.detail?.dark));
       });
 
       // HomeHowto Stepper Logic (identical to HomeHowto.astro)
@@ -1554,6 +1659,12 @@
           else if (btn.hasAttribute('data-rc-next') || btn.hasAttribute('data-rc-advance')) goTo(current + 1, true);
           else if (btn.hasAttribute('data-rc-prev') && current > 0) goTo(current - 1, true);
           else if (btn.hasAttribute('data-rc-toggle-auto')) { autoplay = !autoplay; syncAuto(); }
+          else if (btn.hasAttribute('data-rc-phone-theme') && phone) {
+            const dark = phone.dataset.phoneTheme !== 'dark';
+            phone.dataset.phoneTheme = dark ? 'dark' : 'light';
+            btn.setAttribute('aria-pressed', String(dark));
+            root.dispatchEvent(new CustomEvent('rc-theme-change', { bubbles: true, detail: { dark } }));
+          }
         });
 
         root.addEventListener('animationend', (e) => {

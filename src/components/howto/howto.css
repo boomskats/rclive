@@ -1001,6 +1001,90 @@
   padding-top: 8px;
 }
 
+/* Interactive Phone Light / Dark Mode Toggle */
+.rc-theme-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.rc-theme-btn:hover { background: rgba(100, 116, 139, 0.14); }
+.rc-theme-btn:active { transform: scale(0.9); }
+
+.rc-icon-moon { display: none; }
+.rc-phone[data-phone-theme="dark"] .rc-icon-sun { display: none; }
+.rc-phone[data-phone-theme="dark"] .rc-icon-moon { display: block; color: #facc15; }
+
+.rc-phone[data-phone-theme="dark"] .rc-phone__display,
+.rc-phone[data-phone-theme="dark"] .rc-appbar,
+.rc-phone[data-phone-theme="dark"] .rc-screens,
+.rc-phone[data-phone-theme="dark"] .rc-screen {
+  background: #1d232a;
+  color: #e2e8f0;
+}
+
+.rc-phone[data-phone-theme="dark"] .rc-appbar { border-bottom-color: #2e3744; }
+.rc-phone[data-phone-theme="dark"] .rc-brand__club,
+.rc-phone[data-phone-theme="dark"] .rc-row-title,
+.rc-phone[data-phone-theme="dark"] .rc-empty-card__title,
+.rc-phone[data-phone-theme="dark"] .rc-card__title,
+.rc-phone[data-phone-theme="dark"] .rc-timer,
+.rc-phone[data-phone-theme="dark"] .rc-cal-icon { color: #f1f5f9; }
+.rc-phone[data-phone-theme="dark"] .rc-appbar__icons { color: #cbd5e1; }
+
+.rc-phone[data-phone-theme="dark"] .rc-tabs { background: #2a323c; }
+.rc-phone[data-phone-theme="dark"] .rc-tab { color: #94a3b8; }
+.rc-phone[data-phone-theme="dark"] .rc-tab--active { color: #102a1b; }
+
+.rc-phone[data-phone-theme="dark"] .rc-empty-card,
+.rc-phone[data-phone-theme="dark"] .rc-card,
+.rc-phone[data-phone-theme="dark"] .rc-modal,
+.rc-phone[data-phone-theme="dark"] .rc-table--results,
+.rc-phone[data-phone-theme="dark"] .rc-spotlight-card {
+  background: #242b34 !important;
+  border-color: #343e4c;
+  color: #e2e8f0;
+}
+
+.rc-phone[data-phone-theme="dark"] .rc-empty-card__copy,
+.rc-phone[data-phone-theme="dark"] .rc-card__copy,
+.rc-phone[data-phone-theme="dark"] .rc-modal__copy,
+.rc-phone[data-phone-theme="dark"] .rc-stage-mini__sub,
+.rc-phone[data-phone-theme="dark"] .rc-table__head,
+.rc-phone[data-phone-theme="dark"] .rc-field__label,
+.rc-phone[data-phone-theme="dark"] .rc-mark-sub,
+.rc-phone[data-phone-theme="dark"] .rc-nfc-status,
+.rc-phone[data-phone-theme="dark"] .rc-results-sub,
+.rc-phone[data-phone-theme="dark"] .rc-rank { color: #94a3b8; }
+
+.rc-phone[data-phone-theme="dark"] .rc-scrim { background: rgba(7, 10, 15, 0.62); }
+.rc-phone[data-phone-theme="dark"] .rc-table__head,
+.rc-phone[data-phone-theme="dark"] .rc-table__row { border-bottom-color: #323c4a; }
+.rc-phone[data-phone-theme="dark"] .rc-table__row--lead { background: rgba(102, 204, 138, 0.14); }
+.rc-phone[data-phone-theme="dark"] .rc-live-pill { background: rgba(102, 204, 138, 0.18); color: #8be0a9; }
+
+.rc-phone[data-phone-theme="dark"] .rc-mini-btn--out,
+.rc-phone[data-phone-theme="dark"] .rc-input-mock,
+.rc-phone[data-phone-theme="dark"] .rc-copy-btn,
+.rc-phone[data-phone-theme="dark"] .rc-nfc-btn {
+  background: #2b3440;
+  border-color: #414e60;
+  color: #e2e8f0;
+}
+.rc-phone[data-phone-theme="dark"] .rc-mini-btn--red { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+.rc-phone[data-phone-theme="dark"] .rc-ui-btn--dark,
+.rc-phone[data-phone-theme="dark"] .rc-mini-btn--dark { background: #11161d; color: #f8fafc; }
+.rc-phone[data-phone-theme="dark"] .rc-cue { background: #f8fafc; color: #11161d; }
+
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
   .rc-screen,

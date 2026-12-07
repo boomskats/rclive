@@ -25,6 +25,7 @@ export function initHowtoSteppers(scope: ParentNode = document): void {
     const autoLabel = $('[data-rc-auto-label]');
     const timerEl = $('[data-rc-timer]');
     const phone = $('[data-rc-phone]');
+    const phoneThemeBtn = $<HTMLButtonElement>('[data-rc-phone-theme]');
     const total = items.length;
 
     let current = 0;
@@ -110,6 +111,11 @@ export function initHowtoSteppers(scope: ParentNode = document): void {
       else if (btn.hasAttribute('data-rc-toggle-auto')) {
         autoplay = !autoplay;
         syncAuto();
+      } else if (btn.hasAttribute('data-rc-phone-theme') && phone) {
+        const dark = phone.dataset.phoneTheme !== 'dark';
+        phone.dataset.phoneTheme = dark ? 'dark' : 'light';
+        phoneThemeBtn?.setAttribute('aria-pressed', String(dark));
+        root.dispatchEvent(new CustomEvent('rc-theme-change', { bubbles: true, detail: { dark } }));
       }
     });
 
