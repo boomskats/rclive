@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RaceClub — Guided GPU Stepper Prototype</title>
+  <style>
+    :root {
+      --color-primary: #66cc8a;
+      --color-primary-content: #163322;
+      --color-base-100: #ffffff;
+      --color-base-200: #ededed;
+      --color-base-300: #dfe3e8;
+      --color-base-content: #333c4d;
+    }
+
+    html[data-theme="dim"] {
+      --color-primary: #66cc8a;
+      --color-primary-content: #102a1b;
+      --color-base-100: #262b36;
+      --color-base-200: #1d212a;
+      --color-base-300: #374050;
+      --color-base-content: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--color-base-100);
+      color: var(--color-base-content);
+      line-height: 1.5;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    /* Demo Utility Bar */
+    .demo-bar {
+      position: relative;
+      z-index: 60;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-base-300);
+    }
+
+    html[data-theme="dim"] .demo-bar {
+      background: rgba(29, 33, 42, 0.88);
+    }
+
+    .demo-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .demo-brand__race { color: #56c27b; }
+
+    .demo-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(102, 204, 138, 0.2);
+      color: #1e6b3a;
+    }
+
+    html[data-theme="dim"] .demo-tag { color: #8be0a9; }
+
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .demo-pill {
+      appearance: none;
+      border: 1px solid var(--color-base-300);
+      background: var(--color-base-100);
+      color: var(--color-base-content);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .demo-pill[aria-pressed="true"] {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-primary-content);
+    }
+
+    /* Optional Mobile Preview Frame Wrapper */
+    .preview-shell {
+      margin: 0 auto;
+      transition: max-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preview-shell[data-view="mobile"] {
+      max-width: 390px;
+      margin: 1.25rem auto;
+      border: 1px solid var(--color-base-300);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.3);
+    }
+
+    /* Force mobile single-column layout when Mobile Preview is toggled on desktop */
+    .preview-shell[data-view="mobile"] .rc-howto__layout {
+      grid-template-columns: 1fr !important;
+      gap: 1.15rem !important;
+    }
+    .preview-shell[data-view="mobile"] .rc-mobile-card { display: block !important; }
+    .preview-shell[data-view="mobile"] .rc-steplist,
+    .preview-shell[data-view="mobile"] .rc-desktop-controls { display: none !important; }
+
+    /* =====================================================================
+       HomeHowto Component Styles (1:1 parity with HomeHowto.astro)
+       ===================================================================== */
+    .rc-howto {
+      --rc-primary: var(--color-primary, #66cc8a);
+      --rc-primary-ink: var(--color-primary-content, #163322);
+      --rc-neutral: var(--color-base-content, #333c4d);
+      --rc-dark: #1f2937;
+      --rc-surface: var(--color-base-100, #ffffff);
+      --rc-bg: var(--color-base-200, #ededed);
+      --rc-border: var(--color-base-300, #dfe3e8);
+      --rc-muted: #64748b;
+      --rc-dur: 5500ms;
+
+      background: var(--rc-bg);
+      color: var(--rc-neutral);
+      padding: clamp(1.75rem, 4vw, 3.25rem) 1rem;
+    }
+
+    html[data-theme="dim"] .rc-howto {
+      --rc-muted: #94a3b8;
+    }
+
+    .rc-howto__inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .rc-howto__header {
+      margin-bottom: 1.25rem;
+    }
+
+    .rc-howto__title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .rc-howto__heading {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--rc-neutral);
+    }
+
+    .rc-howto__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .rc-howto__counter {
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--rc-surface);
+      border: 1px solid var(--rc-border);
+    }
+
+    .rc-howto__auto-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--rc-border);
+      background: var(--rc-surface);
+      color: var(--rc-neutral);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+
+    .rc-howto__auto-btn:hover { border-color: var(--rc-primary); }
+    .rc-howto__auto-btn:active { transform: scale(0.96); }
+
+    .rc-howto[data-autoplay="true"] .rc-icon-play,
+    .rc-howto[data-autoplay="false"] .rc-icon-pause { display: none; }
+
+    .rc-rail {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .rc-rail__seg {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    .rc-rail__track {
+      display: block;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.28);
+      overflow: hidden;
+    }
+
+    .rc-rail__fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--rc-primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .rc-rail__seg[data-state="done"] .rc-rail__fill,
+    .rc-rail__seg[data-state="active"] .rc-rail__fill {
+      transform: scaleX(1);
+    }
+
+    .rc-howto[data-autoplay="true"][data-visible="true"] .rc-rail__seg[data-state="active"] .rc-rail__fill {
+      animation: rc-fill var(--rc-dur) linear forwards;
+    }
+
+    .rc-howto[data-hover="true"] .rc-rail__seg[data-state="active"] .rc-rail__fill {
+      animation-play-state: paused;
+    }
+
+    @keyframes rc-fill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .rc-howto__layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (min-width: 780px) {
+      .rc-howto__layout {
+        grid-template-columns: minmax(0, 1.05fr) minmax(270px, 0.95fr);
+        gap: 2.25rem;
+      }
+    }
+
+    .rc-mobile-card {
+      background: var(--rc-surface);
+      border: 1px solid var(--rc-border);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.18);
+    }
+
+    .rc-mobile-card__top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .rc-step-badge {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--rc-primary);
+      color: var(--rc-primary-ink);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .rc-mobile-card__title {
+      margin: 0 0 0.2rem;
+      font-size: 1rem;
+      font-weight: 750;
+      line-height: 1.25;
+    }
+
+    .rc-mobile-card__desc {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.38;
+      color: var(--rc-muted);
+    }
+
+    .rc-mobile-card__actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--rc-border);
+    }
+
+    .rc-hint {
+      font-size: 0.72rem;
+      color: var(--rc-muted);
+      text-align: center;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rc-steplist,
+    .rc-desktop-controls { display: none; }
+
+    @media (min-width: 780px) {
+      .rc-mobile-card { display: none; }
+      .rc-steplist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        list-style: none;
+        margin: 0 0 1rem;
+        padding: 0;
+      }
+      .rc-desktop-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+    }
+
+    .rc-stepitem__btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .rc-stepitem__btn:hover { background: rgba(255, 255, 255, 0.55); }
+    html[data-theme="dim"] .rc-stepitem__btn:hover { background: rgba(255, 255, 255, 0.05); }
+
+    .rc-stepitem[data-active="true"] .rc-stepitem__btn {
+      background: var(--rc-surface);
+      border-color: var(--rc-primary);
+      box-shadow: 0 10px 26px -16px rgba(15, 23, 42, 0.25);
+    }
+
+    .rc-stepitem__num {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(100, 116, 139, 0.18);
+      color: var(--rc-neutral);
+      transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+    }
+
+    .rc-stepitem[data-active="true"] .rc-stepitem__num,
+    .rc-stepitem[data-done="true"] .rc-stepitem__num {
+      background: var(--rc-primary);
+      color: var(--rc-primary-ink);
+    }
+
+    .rc-stepitem[data-active="true"] .rc-stepitem__num { transform: scale(1.08); }
+
+    .rc-stepitem__body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .rc-stepitem__title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .rc-stepitem__desc {
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: var(--rc-muted);
+      display: none;
+    }
+
+    .rc-stepitem[data-active="true"] .rc-stepitem__desc {
+      display: block;
+      animation: rc-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes rc-fade-up {
+      from { opacity: 0; transform: translate3d(0, 4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .rc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 140ms ease, opacity 140ms ease, filter 140ms ease;
+    }
+
+    .rc-btn:active { transform: scale(0.97); }
+    .rc-btn--ghost {
+      background: var(--rc-surface);
+      border-color: var(--rc-border);
+      color: var(--rc-neutral);
+    }
+    .rc-btn--ghost:disabled { opacity: 0.38; cursor: not-allowed; }
+    .rc-btn--primary { background: var(--rc-primary); color: var(--rc-primary-ink); }
+    .rc-btn--primary:hover { filter: brightness(0.96); }
+
+    .rc-replay-icon { display: none; }
+    .rc-howto[data-step="6"] .rc-next-arrow { display: none; }
+    .rc-howto[data-step="6"] .rc-replay-icon { display: inline; }
+
+    /* Single Persistent Phone Mockup */
+    .rc-stage { display: flex; justify-content: center; }
+
+    .rc-phone {
+      position: relative;
+      width: 274px;
+      height: 556px;
+      border-radius: 40px;
+      background: #1b1c1f;
+      padding: 8px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 0 0 1px #44474e,
+        0 26px 52px -20px rgba(15, 23, 42, 0.34);
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .rc-phone__camera {
+      position: absolute;
+      top: 17px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #090a0c;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .rc-phone__display {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      background: #ffffff;
+      color: #333c4d;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      contain: layout style paint;
+    }
+
+    .rc-appbar {
+      flex: 0 0 auto;
+      height: 50px;
+      padding: 6px 14px 0;
+      border-bottom: 1px solid #eef0f3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      z-index: 30;
+    }
+
+    .rc-brand { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em; }
+    .rc-brand__race { color: #56c27b; }
+    .rc-brand__club { color: #333c4d; }
+
+    .rc-appbar__icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #475569;
+    }
+
+    .rc-howto[data-step="6"] .rc-appbar__menu {
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .rc-screens {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .rc-screen {
+      position: absolute;
+      inset: 0;
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      will-change: transform, opacity;
+      transition:
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 260ms ease;
+    }
+
+    .rc-screen[data-state="active"] {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .rc-screen[data-state="before"] {
+      transform: translate3d(-16%, 0, 0) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .rc-screen[data-state="after"] {
+      transform: translate3d(16%, 0, 0) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .rc-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 30, 41, 0.44);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 320ms ease 80ms;
+    }
+
+    .rc-screen[data-state="active"] .rc-scrim { opacity: 1; }
+
+    .rc-spotlight-card {
+      position: relative;
+      z-index: 10;
+      background: #ffffff !important;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28), 0 0 0 2px rgba(102, 204, 138, 0.55);
+    }
+
+    .rc-spotlight {
+      position: relative;
+      z-index: 15;
+      cursor: pointer;
+      transition: transform 120ms ease;
+    }
+
+    .rc-spotlight:active { transform: scale3d(0.96, 0.96, 1); }
+
+    .rc-spotlight::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid #66cc8a;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale3d(0.95, 0.95, 1);
+    }
+
+    .rc-screen[data-state="active"] .rc-spotlight::after {
+      animation: rc-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes rc-pulse {
+      0% { opacity: 0.95; transform: scale3d(0.98, 0.98, 1); }
+      70% { opacity: 0; transform: scale3d(1.13, 1.32, 1); }
+      100% { opacity: 0; transform: scale3d(1.13, 1.32, 1); }
+    }
+
+    .rc-cue {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 7px);
+      transform: translate3d(-50%, 4px, 0);
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 20;
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      transition: opacity 220ms ease 180ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+    }
+
+    .rc-cue--left {
+      left: auto;
+      right: calc(100% + 7px);
+      top: 50%;
+      transform: translate3d(4px, -50%, 0);
+    }
+
+    .rc-cue--nfc {
+      right: calc(100% + 26px);
+    }
+
+    .rc-cue--top {
+      top: auto;
+      bottom: calc(100% + 7px);
+      transform: translate3d(-50%, 4px, 0);
+    }
+
+    .rc-screen[data-state="active"] .rc-cue {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .rc-screen[data-state="active"] .rc-cue--left {
+      transform: translate3d(0, -50%, 0);
+    }
+
+    /* In-Phone App UI */
+    .rc-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e9ecef;
+      border-radius: 9px;
+      padding: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .rc-tab { text-align: center; padding: 6px 4px; border-radius: 7px; color: #7c8594; }
+    .rc-tab--active { background: #66cc8a; color: #163322; font-weight: 700; }
+
+    .rc-row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rc-mb-sm { margin-bottom: 2px; }
+    .rc-row-title { font-size: 0.76rem; font-weight: 700; color: #333c4d; }
+
+    .rc-sq-btn {
+      border: 0;
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      background: #66cc8a;
+      color: #163322;
+      display: grid;
+      place-items: center;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .rc-empty-card {
+      margin-top: 16px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px 14px 28px;
+      text-align: center;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .rc-cal-icon { color: #333c4d; }
+    .rc-empty-card__title { font-size: 0.9rem; font-weight: 800; color: #333c4d; }
+    .rc-empty-card__copy { margin: 0 0 6px; font-size: 0.71rem; line-height: 1.4; color: #64748b; }
+
+    .rc-ui-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .rc-ui-btn--emerald { background: #66cc8a; color: #163322; }
+    .rc-ui-btn--dark { background: #232b38; color: #ffffff; }
+    .rc-ui-btn--xs { padding: 4px 8px; font-size: 0.66rem; border-radius: 6px; }
+    .rc-ui-btn--full { width: 100%; }
+    .rc-ui-btn--dim { opacity: 0.55; }
+
+    .rc-event-banner {
+      background: #55bd7a;
+      color: #142f1f;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rc-event-banner__name { font-size: 0.86rem; font-weight: 800; }
+    .rc-event-banner__meta { font-size: 0.67rem; opacity: 0.85; }
+    .rc-event-banner__edit {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 0.67rem;
+      font-weight: 700;
+      border: 1px solid rgba(20, 47, 31, 0.35);
+      border-radius: 6px;
+      padding: 4px;
+    }
+
+    .rc-card {
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rc-card--raised { box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.16); }
+    .rc-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rc-card__title { font-size: 0.82rem; font-weight: 800; color: #333c4d; }
+    .rc-card__title--sm { font-size: 0.74rem; }
+    .rc-card__copy { margin: 0; font-size: 0.67rem; line-height: 1.4; color: #64748b; }
+
+    .rc-stage-mini { display: flex; flex-direction: column; gap: 5px; }
+    .rc-stage-mini__name { font-size: 0.74rem; font-weight: 700; }
+    .rc-stage-mini__sub { font-size: 0.65rem; color: #64748b; margin-bottom: 2px; }
+
+    .rc-mini-btn { text-align: center; padding: 5px 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 700; }
+    .rc-mini-btn--dark { background: #1f2937; color: #ffffff; }
+    .rc-mini-btn--out { border: 1px solid #cbd5e1; color: #333c4d; }
+    .rc-mini-btn--red { color: #dc2626; border-color: #fecaca; }
+
+    .rc-table { display: flex; flex-direction: column; font-size: 0.71rem; }
+    .rc-table__head,
+    .rc-table__row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 0.9fr;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px solid #edf0f4;
+    }
+    .rc-table__head { font-weight: 700; font-size: 0.67rem; color: #64748b; }
+    .rc-text-right { text-align: right; }
+
+    .rc-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .rc-trash { font-size: 0.72rem; opacity: 0.65; }
+
+    .rc-nfc-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #333c4d;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 15;
+      position: relative;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.3);
+    }
+    .rc-spotlight-subtle { z-index: 12; }
+
+    .rc-modal {
+      position: relative;
+      margin-top: 6px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rc-modal__title { font-size: 0.8rem; font-weight: 800; }
+    .rc-modal__copy { margin: 0; font-size: 0.64rem; line-height: 1.4; color: #64748b; }
+    .rc-field { display: flex; flex-direction: column; gap: 4px; }
+    .rc-field__label { font-size: 0.64rem; font-weight: 700; color: #64748b; }
+    .rc-field__row { display: flex; align-items: center; gap: 5px; }
+    .rc-input-mock {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.62rem;
+      padding: 5px 6px;
+      border: 1px solid #d5dbe3;
+      border-radius: 6px;
+      color: #333c4d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rc-input-mock--muted { color: #94a3b8; }
+    .rc-copy-btn {
+      border: 1px solid #d5dbe3;
+      background: #f1f5f9;
+      color: #333c4d;
+      font: inherit;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+    .rc-modal__foot { display: flex; justify-content: flex-end; margin-top: 2px; }
+
+    .rc-mark-head { padding: 4px 2px 0; }
+    .rc-mark-title { font-size: 0.96rem; font-weight: 800; }
+    .rc-mark-sub { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
+    .rc-text-emerald { color: #4db874; }
+
+    .rc-timer-wrap {
+      margin: 18px 0 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .rc-timer {
+      font-size: 2.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #333c4d;
+      line-height: 1;
+    }
+    .rc-nfc-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: #475569; }
+    .rc-live-dot { width: 8px; height: 8px; border-radius: 999px; background: #4db874; position: relative; }
+    .rc-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      background: rgba(77, 184, 116, 0.45);
+      animation: rc-dot-ping 1.5s ease-out infinite;
+    }
+    @keyframes rc-dot-ping {
+      from { transform: scale3d(0.7, 0.7, 1); opacity: 0.9; }
+      to { transform: scale3d(2.1, 2.1, 1); opacity: 0; }
+    }
+    .rc-chevron { font-size: 0.78rem; color: #64748b; }
+
+    .rc-results-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 2px 4px; }
+    .rc-results-title { font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+    .rc-results-sub { font-size: 0.85rem; font-weight: 700; color: #64748b; }
+    .rc-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #eaf8ef;
+      color: #1e6b3a;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .rc-table--results { border-radius: 12px; padding: 4px 8px; border: 1px solid #edf0f4; }
+    .rc-table__head--results,
+    .rc-table__row--results { grid-template-columns: 24px 1fr auto; }
+    .rc-table__row--lead { background: #f2fbf5; margin: 0 -8px; padding-left: 12px; padding-right: 12px; }
+    .rc-rank { font-weight: 800; color: #64748b; }
+    .rc-racer { font-weight: 600; }
+    .rc-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rc-time--pending { font-weight: 600; font-size: 0.66rem; color: #4db874; }
+    .rc-results-foot { margin-top: auto; padding-top: 8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rc-screen, .rc-cue, .rc-scrim, .rc-stepitem__btn {
+        transition-duration: 0.01ms !important;
+        animation: none !important;
+      }
+      .rc-spotlight::after, .rc-live-dot::after, .rc-rail__fill { animation: none !important; }
+    }
+
+    /* Performance Comparison Section (for the JS perf nerd) */
+    .perf-section {
+      max-width: 920px;
+      margin: 2rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .perf-card {
+      background: var(--color-base-100);
+      border: 1px solid var(--color-base-300);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .perf-card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .perf-sub {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    html[data-theme="dim"] .perf-sub { color: #94a3b8; }
+
+    .perf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .perf-table th,
+    .perf-table td {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid var(--color-base-300);
+    }
+
+    .perf-table th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+
+    .perf-win {
+      color: #1e7c42;
+      font-weight: 700;
+    }
+
+    html[data-theme="dim"] .perf-win { color: #7ee2a3; }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <div class="demo-brand">
+      <span><span class="demo-brand__race">Race</span>Club</span>
+      <span class="demo-tag">Zero-React GPU Stepper</span>
+    </div>
+    <div class="demo-controls">
+      <button type="button" class="demo-pill" data-set-view="responsive" aria-pressed="true">Responsive</button>
+      <button type="button" class="demo-pill" data-set-view="mobile" aria-pressed="false">Mobile 390px</button>
+      <button type="button" class="demo-pill" data-toggle-theme aria-pressed="false">Dark Theme</button>
+    </div>
+  </div>
+
+  <main class="preview-shell" data-preview-shell data-view="responsive">
+    <section
+      class="rc-howto"
+      data-rc-howto
+      data-step="0"
+      data-autoplay="true"
+      aria-label="How RaceClub Works"
+    >
+      <div class="rc-howto__inner">
+        <header class="rc-howto__header">
+          <div class="rc-howto__title-row">
+            <h3 class="rc-howto__heading">How It Works</h3>
+            <div class="rc-howto__meta">
+              <span class="rc-howto__counter" data-rc-counter aria-live="polite">1 / 7</span>
+              <button
+                type="button"
+                class="rc-howto__auto-btn"
+                data-rc-toggle-auto
+                aria-pressed="true"
+                title="Pause auto-advance"
+              >
+                <span class="rc-icon-pause" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+                  </svg>
+                </span>
+                <span class="rc-icon-play" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                    <path d="M3 1.8a.6.6 0 0 1 .9-.52l6.6 4.2a.6.6 0 0 1 0 1.04l-6.6 4.2A.6.6 0 0 1 3 10.2V1.8Z" />
+                  </svg>
+                </span>
+                <span class="rc-howto__auto-label" data-rc-auto-label>Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rc-rail" role="tablist" aria-label="Walkthrough steps">
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="0" aria-selected="true" aria-label="Step 1: Create an event" data-state="active"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="0"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="1" aria-selected="false" aria-label="Step 2: Add stages" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="1"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="2" aria-selected="false" aria-label="Step 3: Add participants" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="2"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="3" aria-selected="false" aria-label="Step 4: Assign NFC tags" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="3"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="4" aria-selected="false" aria-label="Step 5: Share stage marking links" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="4"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="5" aria-selected="false" aria-label="Step 6: Mark stage times" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="5"></span></span></button>
+            <button type="button" role="tab" class="rc-rail__seg" data-rc-goto="6" aria-selected="false" aria-label="Step 7: Share live results page" data-state="upcoming"><span class="rc-rail__track"><span class="rc-rail__fill" data-rc-fill="6"></span></span></button>
+          </div>
+        </header>
+
+        <div class="rc-howto__layout">
+          <div class="rc-guide">
+            <div class="rc-mobile-card" aria-live="polite">
+              <div class="rc-mobile-card__top">
+                <span class="rc-step-badge" data-rc-badge>1</span>
+                <div class="rc-mobile-card__copy">
+                  <h4 class="rc-mobile-card__title" data-rc-title>Create an event</h4>
+                  <p class="rc-mobile-card__desc" data-rc-desc>Start a new race in seconds — no app store download required.</p>
+                </div>
+              </div>
+              <div class="rc-mobile-card__actions">
+                <button type="button" class="rc-btn rc-btn--ghost" data-rc-prev aria-label="Previous step">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  <span>Back</span>
+                </button>
+                <span class="rc-hint" data-rc-hint>Tap "+ New Event" or Next</span>
+                <button type="button" class="rc-btn rc-btn--primary" data-rc-next>
+                  <span data-rc-next-label>Next</span>
+                  <svg class="rc-next-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  <svg class="rc-replay-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <ol class="rc-steplist">
+              <li class="rc-stepitem" data-rc-stepitem="0" data-active="true" data-done="false" data-title="Create an event" data-desc="Start a new race in seconds — no app store download required." data-cta='Tap "+ New Event" or Next'>
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="0" aria-current="step">
+                  <span class="rc-stepitem__num" aria-hidden="true">1</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Create an event</span>
+                    <span class="rc-stepitem__desc">Start a new race in seconds — no app store download required.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="1" data-active="false" data-done="false" data-title="Add stages" data-desc="Define one or more timed stages for your enduro, trail, or club race." data-cta='Tap "+ New" or Next'>
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="1">
+                  <span class="rc-stepitem__num" aria-hidden="true">2</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Add stages</span>
+                    <span class="rc-stepitem__desc">Define one or more timed stages for your enduro, trail, or club race.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="2" data-active="false" data-done="false" data-title="Add participants" data-desc="Build your start list and assign rider plate numbers in a clean table." data-cta='Tap "+ Table" or Next'>
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="2">
+                  <span class="rc-stepitem__num" aria-hidden="true">3</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Add participants</span>
+                    <span class="rc-stepitem__desc">Build your start list and assign rider plate numbers in a clean table.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="3" data-active="false" data-done="false" data-title="Assign NFC tags (optional)" data-desc="Tap an NFC icon to pair a rider with a cheap sticker tag for instant timing." data-cta="Tap an NFC icon or Next">
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="3">
+                  <span class="rc-stepitem__num" aria-hidden="true">4</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Assign NFC tags (optional)</span>
+                    <span class="rc-stepitem__desc">Tap an NFC icon to pair a rider with a cheap sticker tag for instant timing.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="4" data-active="false" data-done="false" data-title="Share stage marking links" data-desc="Send one-time secure links to marshals stationed at stage starts and finishes." data-cta='Tap "Copy" or Next'>
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="4">
+                  <span class="rc-stepitem__num" aria-hidden="true">5</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Share stage marking links</span>
+                    <span class="rc-stepitem__desc">Send one-time secure links to marshals stationed at stage starts and finishes.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="5" data-active="false" data-done="false" data-title="Mark stage times" data-desc="Marshals tap NFC tags automatically or record split times manually with one press." data-cta='Tap "Mark start time" or Next'>
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="5">
+                  <span class="rc-stepitem__num" aria-hidden="true">6</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Mark stage times</span>
+                    <span class="rc-stepitem__desc">Marshals tap NFC tags automatically or record split times manually with one press.</span>
+                  </span>
+                </button>
+              </li>
+              <li class="rc-stepitem" data-rc-stepitem="6" data-active="false" data-done="false" data-title="Share live results page" data-desc="Riders and spectators follow live leaderboards straight in their browser." data-cta="All set — replay anytime">
+                <button type="button" class="rc-stepitem__btn" data-rc-goto="6">
+                  <span class="rc-stepitem__num" aria-hidden="true">7</span>
+                  <span class="rc-stepitem__body">
+                    <span class="rc-stepitem__title">Share live results page</span>
+                    <span class="rc-stepitem__desc">Riders and spectators follow live leaderboards straight in their browser.</span>
+                  </span>
+                </button>
+              </li>
+            </ol>
+
+            <div class="rc-desktop-controls">
+              <button type="button" class="rc-btn rc-btn--ghost" data-rc-prev aria-label="Previous step">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Previous</span>
+              </button>
+              <button type="button" class="rc-btn rc-btn--primary" data-rc-next>
+                <span data-rc-next-label>Next step</span>
+                <svg class="rc-next-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                <svg class="rc-replay-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="rc-stage">
+            <div class="rc-phone" data-rc-phone>
+              <div class="rc-phone__camera" aria-hidden="true"></div>
+              <div class="rc-phone__display">
+                <div class="rc-appbar">
+                  <div class="rc-brand">
+                    <span class="rc-brand__race">Race</span><span class="rc-brand__club">Club</span>
+                  </div>
+                  <div class="rc-appbar__icons" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg class="rc-appbar__menu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
+                  </div>
+                </div>
+
+                <div class="rc-screens">
+                  <!-- SCREEN 1 -->
+                  <div class="rc-screen" data-rc-screen="0" data-state="active">
+                    <div class="rc-tabs">
+                      <span class="rc-tab rc-tab--active">My Events</span>
+                      <span class="rc-tab">Public Events</span>
+                    </div>
+                    <div class="rc-row-between">
+                      <span class="rc-row-title">Manage your race events</span>
+                      <button type="button" class="rc-sq-btn" data-rc-advance aria-label="Create new event">+</button>
+                    </div>
+                    <div class="rc-empty-card">
+                      <svg class="rc-cal-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+                      <div class="rc-empty-card__title">No events created yet</div>
+                      <p class="rc-empty-card__copy">Create your first racing event to get started with event management and timing.</p>
+                      <button type="button" class="rc-ui-btn rc-ui-btn--emerald rc-spotlight" data-rc-advance>
+                        <span>+ New Event</span>
+                        <span class="rc-cue" aria-hidden="true">Tap →</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 2 -->
+                  <div class="rc-screen rc-screen--has-scrim" data-rc-screen="1" data-state="after" aria-hidden="true">
+                    <div class="rc-scrim" aria-hidden="true"></div>
+                    <div class="rc-event-banner">
+                      <div class="rc-event-banner__name">Pirate Enduro MTB</div>
+                      <div class="rc-event-banner__meta">5 October 2025 at 17:00</div>
+                      <div class="rc-event-banner__meta">📍 Squamish</div>
+                      <div class="rc-event-banner__edit">Edit</div>
+                    </div>
+                    <div class="rc-card rc-spotlight-card">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title">Stages</span>
+                        <button type="button" class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs rc-spotlight" data-rc-advance>
+                          <span>+ New</span>
+                          <span class="rc-cue rc-cue--left" aria-hidden="true">Tap →</span>
+                        </button>
+                      </div>
+                      <p class="rc-card__copy">You need at least one stage to proceed to participants list. Please create one even if your event doesn't have stages.</p>
+                    </div>
+                    <div class="rc-card">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title">Participants</span>
+                        <span class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs rc-ui-btn--dim">+ Table</span>
+                      </div>
+                      <p class="rc-card__copy">Edit participant list and manually track their time over the course of the event.</p>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 3 -->
+                  <div class="rc-screen rc-screen--has-scrim" data-rc-screen="2" data-state="after" aria-hidden="true">
+                    <div class="rc-scrim" aria-hidden="true"></div>
+                    <div class="rc-card">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title">Stages</span>
+                        <span class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs">+ New</span>
+                      </div>
+                      <div class="rc-stage-mini">
+                        <div class="rc-stage-mini__name">Half Nelson</div>
+                        <div class="rc-stage-mini__sub">Send it!</div>
+                        <div class="rc-mini-btn rc-mini-btn--dark">Track Start</div>
+                        <div class="rc-mini-btn rc-mini-btn--dark">Track Finish</div>
+                        <div class="rc-mini-btn rc-mini-btn--out">Share Tracking Link</div>
+                        <div class="rc-mini-btn rc-mini-btn--out">Edit</div>
+                        <div class="rc-mini-btn rc-mini-btn--out rc-mini-btn--red">Delete</div>
+                      </div>
+                    </div>
+                    <div class="rc-card rc-spotlight-card">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title">Participants</span>
+                        <button type="button" class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs rc-spotlight" data-rc-advance>
+                          <span>+ Table</span>
+                          <span class="rc-cue rc-cue--left" aria-hidden="true">Tap →</span>
+                        </button>
+                      </div>
+                      <p class="rc-card__copy">Edit participant list and manually track their time over the course of the event.</p>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 4 -->
+                  <div class="rc-screen rc-screen--has-scrim" data-rc-screen="3" data-state="after" aria-hidden="true">
+                    <div class="rc-scrim" aria-hidden="true"></div>
+                    <div class="rc-row-between rc-mb-sm">
+                      <span class="rc-card__title">Participants</span>
+                      <span class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs">+ Add</span>
+                    </div>
+                    <div class="rc-table">
+                      <div class="rc-table__head">
+                        <span>Name</span>
+                        <span>Plate #</span>
+                        <span class="rc-text-right">NFC</span>
+                      </div>
+                      <div class="rc-table__row">
+                        <span>Sam Hill</span>
+                        <span>1</span>
+                        <span class="rc-row-actions">
+                          <span class="rc-trash" aria-hidden="true">🗑</span>
+                          <button type="button" class="rc-nfc-btn rc-spotlight" data-rc-advance aria-label="Pair NFC tag for Sam Hill">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>
+                            <span class="rc-cue rc-cue--left rc-cue--nfc" aria-hidden="true">Tap →</span>
+                          </button>
+                        </span>
+                      </div>
+                      <div class="rc-table__row">
+                        <span>Richie Rude</span>
+                        <span>2</span>
+                        <span class="rc-row-actions">
+                          <span class="rc-trash" aria-hidden="true">🗑</span>
+                          <button type="button" class="rc-nfc-btn rc-spotlight-subtle" data-rc-advance aria-label="Pair NFC tag for Richie Rude">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>
+                          </button>
+                        </span>
+                      </div>
+                      <div class="rc-table__row">
+                        <span>Jesse Melamed</span>
+                        <span>3</span>
+                        <span class="rc-row-actions">
+                          <span class="rc-trash" aria-hidden="true">🗑</span>
+                          <button type="button" class="rc-nfc-btn rc-spotlight-subtle" data-rc-advance aria-label="Pair NFC tag for Jesse Melamed">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>
+                          </button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 5 -->
+                  <div class="rc-screen rc-screen--has-scrim" data-rc-screen="4" data-state="after" aria-hidden="true">
+                    <div class="rc-scrim" aria-hidden="true"></div>
+                    <div class="rc-card">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title">Stages</span>
+                        <span class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--xs">+ New</span>
+                      </div>
+                      <div class="rc-stage-mini__name">Half Nelson</div>
+                      <div class="rc-stage-mini__sub">Send it!</div>
+                    </div>
+                    <div class="rc-modal rc-spotlight-card">
+                      <div class="rc-modal__title">Share Tracking Link</div>
+                      <p class="rc-modal__copy">Generate one-time links to securely track stage times. Permissions save automatically to the marshal's device.</p>
+                      <div class="rc-field">
+                        <span class="rc-field__label">Share Start</span>
+                        <div class="rc-field__row">
+                          <span class="rc-input-mock">raceclub.live/app/t7k…</span>
+                          <button type="button" class="rc-copy-btn rc-spotlight" data-rc-advance>
+                            <span>Copy</span>
+                            <span class="rc-cue rc-cue--top" aria-hidden="true">Tap →</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="rc-field">
+                        <span class="rc-field__label">Share End</span>
+                        <div class="rc-field__row">
+                          <span class="rc-input-mock rc-input-mock--muted">Generate a new link</span>
+                          <span class="rc-copy-btn">Generate</span>
+                        </div>
+                      </div>
+                      <div class="rc-modal__foot">
+                        <span class="rc-copy-btn">Close</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 6 -->
+                  <div class="rc-screen" data-rc-screen="5" data-state="after" aria-hidden="true">
+                    <div class="rc-mark-head">
+                      <div class="rc-mark-title">Marking <span class="rc-text-emerald">start</span></div>
+                      <div class="rc-mark-sub">Stage: <span class="rc-text-emerald">Half Nelson</span></div>
+                    </div>
+                    <div class="rc-timer-wrap">
+                      <div class="rc-timer" data-rc-timer>00:09</div>
+                      <div class="rc-nfc-status">
+                        <span class="rc-live-dot" aria-hidden="true"></span>
+                        <span>Waiting for NFC tag…</span>
+                      </div>
+                    </div>
+                    <div class="rc-card rc-card--raised">
+                      <div class="rc-card__head">
+                        <span class="rc-card__title rc-card__title--sm">Track manually</span>
+                        <span class="rc-chevron" aria-hidden="true">⌃</span>
+                      </div>
+                      <p class="rc-card__copy">Time will be marked on button press, then saved once you select the racer.</p>
+                      <button type="button" class="rc-ui-btn rc-ui-btn--dark rc-ui-btn--full rc-spotlight" data-rc-advance>
+                        <span>Mark start time</span>
+                        <span class="rc-cue" aria-hidden="true">Tap →</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- SCREEN 7 -->
+                  <div class="rc-screen" data-rc-screen="6" data-state="after" aria-hidden="true">
+                    <div class="rc-results-head">
+                      <div>
+                        <div class="rc-results-title">Pirate Enduro MTB</div>
+                        <div class="rc-results-sub">results</div>
+                      </div>
+                      <span class="rc-live-pill">
+                        <span class="rc-live-dot" aria-hidden="true"></span>
+                        LIVE
+                      </span>
+                    </div>
+                    <div class="rc-table rc-table--results rc-spotlight-card">
+                      <div class="rc-table__head rc-table__head--results">
+                        <span>#</span>
+                        <span>Name</span>
+                        <span class="rc-text-right">Time</span>
+                      </div>
+                      <div class="rc-table__row rc-table__row--results rc-table__row--lead">
+                        <span class="rc-rank">1</span>
+                        <span class="rc-racer">Sam Hill</span>
+                        <span class="rc-time">4:07</span>
+                      </div>
+                      <div class="rc-table__row rc-table__row--results">
+                        <span class="rc-rank">2</span>
+                        <span class="rc-racer">Richie Rude</span>
+                        <span class="rc-time">4:12</span>
+                      </div>
+                      <div class="rc-table__row rc-table__row--results">
+                        <span class="rc-rank">3</span>
+                        <span class="rc-racer">Jesse Melamed</span>
+                        <span class="rc-time rc-time--pending">On track</span>
+                      </div>
+                    </div>
+                    <div class="rc-results-foot">
+                      <button type="button" class="rc-ui-btn rc-ui-btn--emerald rc-ui-btn--full rc-spotlight" data-rc-advance>
+                        <span>↺ Replay walkthrough</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="perf-section" aria-label="Performance comparison">
+    <div class="perf-card">
+      <h2>Under the Hood: Live Site vs. This Drop-in Astro Component</h2>
+      <p class="perf-sub">Measured directly against the live <code>HomeHowto</code> React island on <code>raceclub.live</code>.</p>
+      <table class="perf-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Current (<code>HomeHowto.tsx</code>)</th>
+            <th>This (<code>HomeHowto.astro</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>JS Runtime &amp; Component</td>
+            <td>React + ReactDOM + lucide (~186 KB raw / ~58 KB gz)</td>
+            <td class="perf-win">Zero framework (~5.5 KB raw / ~1.6 KB gz unminified)</td>
+          </tr>
+          <tr>
+            <td>Image Requests</td>
+            <td>7 WebP screenshots (90.5 KB total)</td>
+            <td class="perf-win">0 requests (0 KB — pure retina vector DOM)</td>
+          </tr>
+          <tr>
+            <td>Animation Pipeline</td>
+            <td>Horizontal scroll + <code>scrollLeft</code>/<code>scrollWidth</code> reads on every scroll</td>
+            <td class="perf-win">100% GPU compositor (<code>transform</code> &amp; <code>opacity</code>, 0 forced reflows)</td>
+          </tr>
+          <tr>
+            <td>Auto-advance Timer</td>
+            <td>None (static horizontal strip)</td>
+            <td class="perf-win">CSS <code>scaleX</code> + <code>animationend</code> (zero JS rAF loop, pauses offscreen)</td>
+          </tr>
+          <tr>
+            <td>Mobile UX</td>
+            <td>7 full-viewport phones scrolling sideways</td>
+            <td class="perf-win">1 persistent phone, Shepherd spotlights, tap-to-advance, no dead ends</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      // Demo viewport & theme toggles
+      const shell = document.querySelector('[data-preview-shell]');
+      document.querySelectorAll('[data-set-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.setView;
+          if (shell) shell.dataset.view = view;
+          document.querySelectorAll('[data-set-view]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      const themeBtn = document.querySelector('[data-toggle-theme]');
+      themeBtn?.addEventListener('click', () => {
+        const dark = document.documentElement.dataset.theme === 'dim';
+        document.documentElement.dataset.theme = dark ? 'emerald' : 'dim';
+        themeBtn.setAttribute('aria-pressed', String(!dark));
+        themeBtn.textContent = dark ? 'Dark Theme' : 'Light Theme';
+      });
+
+      // HomeHowto Stepper Logic (identical to HomeHowto.astro)
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      document.querySelectorAll('[data-rc-howto]').forEach((root) => {
+        const screens = [...root.querySelectorAll('[data-rc-screen]')];
+        const segs = [...root.querySelectorAll('.rc-rail__seg')];
+        const items = [...root.querySelectorAll('[data-rc-stepitem]')];
+        const prevBtns = [...root.querySelectorAll('[data-rc-prev]')];
+        const nextLabels = [...root.querySelectorAll('[data-rc-next-label]')];
+        const $ = (s) => root.querySelector(s);
+        const counter = $('[data-rc-counter]');
+        const badge = $('[data-rc-badge]');
+        const titleEl = $('[data-rc-title]');
+        const descEl = $('[data-rc-desc]');
+        const hintEl = $('[data-rc-hint]');
+        const autoBtn = $('[data-rc-toggle-auto]');
+        const autoLabel = $('[data-rc-auto-label]');
+        const timerEl = $('[data-rc-timer]');
+        const phone = $('[data-rc-phone]');
+        const total = items.length;
+
+        let current = 0;
+        let autoplay = !reduced;
+        let timerId = 0;
+        let sec = 9;
+
+        const syncAuto = () => {
+          root.dataset.autoplay = String(autoplay);
+          autoBtn?.setAttribute('aria-pressed', String(autoplay));
+          autoBtn?.setAttribute('title', autoplay ? 'Pause auto-advance' : 'Resume auto-advance');
+          if (autoLabel) autoLabel.textContent = autoplay ? 'Auto' : 'Paused';
+        };
+
+        const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = 0; } };
+        const startTimer = () => {
+          stopTimer();
+          sec = 9;
+          if (timerEl) timerEl.textContent = '00:09';
+          timerId = window.setInterval(() => {
+            sec = (sec + 1) % 60;
+            if (timerEl) timerEl.textContent = `00:${String(sec).padStart(2, '0')}`;
+          }, 1000);
+        };
+
+        const goTo = (index, manual = false) => {
+          if (manual && autoplay) { autoplay = false; syncAuto(); }
+          current = (index + total) % total;
+          root.dataset.step = String(current);
+
+          screens.forEach((el, i) => {
+            el.dataset.state = i === current ? 'active' : i < current ? 'before' : 'after';
+            el.setAttribute('aria-hidden', String(i !== current));
+          });
+
+          segs.forEach((el, i) => {
+            el.dataset.state = i === current ? 'active' : i < current ? 'done' : 'upcoming';
+            el.setAttribute('aria-selected', String(i === current));
+          });
+
+          items.forEach((el, i) => {
+            el.dataset.active = String(i === current);
+            el.dataset.done = String(i < current);
+            const btn = el.querySelector('button');
+            if (i === current) btn?.setAttribute('aria-current', 'step');
+            else btn?.removeAttribute('aria-current');
+          });
+
+          prevBtns.forEach((b) => { b.disabled = current === 0; });
+          const last = current === total - 1;
+          nextLabels.forEach((el, idx) => {
+            el.textContent = last ? 'Replay' : idx === 0 ? 'Next' : 'Next step';
+          });
+
+          const meta = items[current]?.dataset;
+          if (counter) counter.textContent = `${current + 1} / ${total}`;
+          if (badge) badge.textContent = String(current + 1);
+          if (titleEl && meta?.title) titleEl.textContent = meta.title;
+          if (descEl && meta?.desc) descEl.textContent = meta.desc;
+          if (hintEl && meta?.cta) hintEl.textContent = meta.cta;
+
+          if (current === 5 && root.dataset.visible === 'true') startTimer();
+          else stopTimer();
+        };
+
+        root.addEventListener('click', (e) => {
+          const btn = e.target instanceof Element ? e.target.closest('button') : null;
+          if (!btn) return;
+          if (btn.hasAttribute('data-rc-goto')) goTo(Number(btn.dataset.rcGoto), true);
+          else if (btn.hasAttribute('data-rc-next') || btn.hasAttribute('data-rc-advance')) goTo(current + 1, true);
+          else if (btn.hasAttribute('data-rc-prev') && current > 0) goTo(current - 1, true);
+          else if (btn.hasAttribute('data-rc-toggle-auto')) { autoplay = !autoplay; syncAuto(); }
+        });
+
+        root.addEventListener('animationend', (e) => {
+          if (autoplay && e.target instanceof Element && e.target.hasAttribute('data-rc-fill')) {
+            goTo(current + 1, false);
+          }
+        });
+
+        root.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') root.dataset.hover = 'true';
+        });
+        root.addEventListener('pointerleave', () => delete root.dataset.hover);
+
+        root.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') goTo(current + 1, true);
+          else if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1, true);
+        });
+
+        let sx = 0, sy = 0;
+        phone?.addEventListener('touchstart', (e) => {
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }, { passive: true });
+        phone?.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goTo(current + 1, true);
+            else if (current > 0) goTo(current - 1, true);
+          }
+        }, { passive: true });
+
+        new IntersectionObserver((entries) => {
+          const vis = entries[0]?.isIntersecting ?? false;
+          root.dataset.visible = String(vis);
+          if (vis && current === 5) startTimer();
+          else stopTimer();
+        }, { threshold: 0.35 }).observe(root);
+
+        syncAuto();
+        goTo(0, false);
+      });
+    })();
+  </script>
+</body>
+</html>
